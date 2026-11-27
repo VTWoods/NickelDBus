@@ -61,10 +61,6 @@ NDBDbus::NDBDbus(QObject* parent) : QObject(parent), QDBusContext() {
     // The following symbols are required. If they can't be resolved, bail out
     NDB_RESOLVE_SYMBOL("_ZN11PlugManager14sharedInstanceEv", nh_symoutptr(nSym.PlugManager__sharedInstance));
     NDB_RESOLVE_SYMBOL("_ZNK11PlugManager10gadgetModeEv", nh_symoutptr(nSym.PlugManager__gadgetMode));
-    if (!nSym.PlugManager__gadgetMode) {
-        // Older firmware versions use a slightly different mangled symbol
-        NDB_RESOLVE_SYMBOL("_ZN11PlugManager10gadgetModeEv", nh_symoutptr(nSym.PlugManager__gadgetMode));
-    }
     if (!nSym.PlugManager__sharedInstance || !nSym.PlugManager__gadgetMode) {
         initSucceeded = false;
         return;
@@ -98,7 +94,7 @@ NDBDbus::NDBDbus(QObject* parent) : QObject(parent), QDBusContext() {
     NDB_RESOLVE_SYMBOL("_ZN19PlugWorkflowManager14sharedInstanceEv", nh_symoutptr(nSym.PlugWorkflowManager_sharedInstance));
     // N3FSSyncManager
     NDB_RESOLVE_SYMBOL("_ZN15N3FSSyncManager14sharedInstanceEv", nh_symoutptr(nSym.N3FSSyncManager__sharedInstance));
-    NDB_RESOLVE_SYMBOL("_ZN15N3FSSyncManager4syncERK11QStringList", nh_symoutptr(nSym.N3FSSyncManager__sync));
+    NDB_RESOLVE_SYMBOL("_ZN15N3FSSyncManager4syncERK5QListI7QStringE", nh_symoutptr(nSym.N3FSSyncManager__sync));
     // WirelessManager
     NDB_RESOLVE_SYMBOL("_ZN15WirelessManager14sharedInstanceEv", nh_symoutptr(nSym.WirelesManager_sharedInstance));
     // Toast
@@ -111,13 +107,9 @@ NDBDbus::NDBDbus(QObject* parent) : QObject(parent), QDBusContext() {
     NDB_RESOLVE_SYMBOL("_ZNK6Device9userAgentEv", nh_symoutptr(nSym.Device__userAgent));
     // MWC views
     NDB_RESOLVE_SYMBOL("_ZNK20MainWindowController11currentViewEv", nh_symoutptr(nSym.MainWindowController_currentView));
-    if (!nSym.MainWindowController_currentView) {
-        // Older firmware versions use a slightly different mangled symbol name
-        NDB_RESOLVE_SYMBOL("_ZN20MainWindowController11currentViewEv", nh_symoutptr(nSym.MainWindowController_currentView));
-    }
     // Image
     NDB_RESOLVE_SYMBOL("_ZN5Image11sizeForTypeERK6DeviceRK7QString", nh_symoutptr(nSym.Image__sizeForType));
-    NDB_RESOLVE_SYMBOL("_ZN16WirelessWatchdog14sharedInstanceEv", nh_symoutptr(nSym.WirelessWatchdog__sharedInstance));
+    NDB_RESOLVE_SYMBOL("_ZN12WifiWatchdog14sharedInstanceEv", nh_symoutptr(nSym.WirelessWatchdog__sharedInstance));
 }
 
 /*!
@@ -235,7 +227,7 @@ QString NDBDbus::ndbCurrentView() {
     NDB_DBUS_ASSERT(name, QDBusError::InternalError, mwc, "unable to get shared MainWindowController instance");
     QWidget *cv = nSym.MainWindowController_currentView(mwc);
     NDB_DBUS_ASSERT(name, QDBusError::InternalError, cv, "unable to get current view from MainWindowController");
-    if (!stackedWidget) {
+    if (!stackedWidget && cv->parentWidget()) {
         if (QString(cv->parentWidget()->metaObject()->className()) == "QStackedWidget") {
             stackedWidget = static_cast<QStackedWidget*>(cv->parentWidget());
             QObject::connect(stackedWidget, &QStackedWidget::currentChanged, this, &NDBDbus::handleQSWCurrentChanged);
@@ -398,7 +390,7 @@ QString NDBDbus::ndbFirmwareVersion() {
         Device *d = nSym.Device__getCurrentDevice();
         NDB_DBUS_ASSERT(fwVersion, QDBusError::InternalError, d, "unable to get current device");
         QString ua = QString::fromUtf8(nSym.Device__userAgent(d));
-        QRegularExpression fwRegex(QStringLiteral("^.+\\(Kobo Touch (\\d+)/([\\d\\.]+)\\)$"));
+        QRegularExpression fwRegex(QStringLiteral("^.+\\((?:Kobo Touch |eReader/)([^/]+)/([\\d\\.]+)\\)$"));
         QRegularExpressionMatch match = fwRegex.match(ua);
         NDB_DBUS_ASSERT(fwVersion, QDBusError::InternalError, (match.hasMatch() && match.lastCapturedIndex() == 2), "could not get fw version from ua string");
         fwVersion = match.captured(2);
