@@ -40,3 +40,5 @@ make clean all strip kobo VERSION=0.3.0
 ```
 
 D-Bus adapter and proxy sources are generated automatically into `src/interface/qt6/` using Qt 6's `qdbusxml2cpp`.
+
+See [`test/kfw/README.md`](test/kfw/README.md) for running the `kfw` integration and live D-Bus RPC test suite.
