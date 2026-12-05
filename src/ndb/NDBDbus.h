@@ -135,11 +135,11 @@ class NDBDbus : public QObject, protected QDBusContext {
         void onDlgLineEditRejected();
         void onWWAboutToKillWifi(PermissionRequest* allow);
     private:
-        void *libnickel;
+        void *libnickel = nullptr;
         QSet<QString> connectedSignals;
         QStackedWidget *stackedWidget = nullptr;
         QString fwVersion;
-        NDBCfmDlg *cfmDlg;
+        NDBCfmDlg *cfmDlg = nullptr;
         //NDBN3Dlg *n3Dlg;
         struct {
             bool *(*PlugManager__gadgetMode)(PlugManager*);
@@ -157,7 +157,7 @@ class NDBDbus : public QObject, protected QDBusContext {
             void (*N3FSSyncManager__sync)(N3FSSyncManager* _this, QStringList* paths);
             WirelessWatchdog* (*WirelessWatchdog__sharedInstance)();
         } nSym;
-        QTimer *viewTimer;
+        QTimer *viewTimer = nullptr;
         bool ndbInUSBMS();
         bool ndbActionStrValid(QString const& actStr);
         void ndbWireless(const char *act);
