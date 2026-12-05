@@ -1,0 +1,45 @@
+name: kfw Integration Test
+# Manual dispatch only: kfw sync queries Kobo's update API and must never be
+# scheduled on a cron trigger.
+on:
+  workflow_dispatch:
+    inputs:
+      firmware:
+        description: "Kobo OS 6.0 firmware version to test"
+        required: false
+        default: "6.0.279225"
+
+jobs:
+  kfw_test:
+    name: kfw Integration Test (Kobo OS 6.0)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NickelDBus
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Build Kobo.tgz (Qt 6)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$PWD:/work" -w /work \
+            ghcr.io/nicoverbruggen/kobuild:nickel-qt6@sha256:0e9ff2d3afe09f963031204e53184bcafeeac5e0a47deb157b192db1438d557c \
+            make clean all strip kobo VERSION="0.3.0-ci"
+      - name: Install QEMU ARM binfmt and Podman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman qemu-user-static binfmt-support
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      - name: Checkout and build kfw
+        run: |
+          git clone --depth 1 https://github.com/wolffshots/kfw.git /tmp/kfw
+          go -C /tmp/kfw/tools build -o .. ./kfw
+          (cd /tmp/kfw && ./kfw sync)
+      - name: Run NickelDBus kfw integration suite
+        env:
+          KFW: /tmp/kfw/kfw
+          FW: ${{ inputs.firmware }}
+          FAT: "1"
+        run: sh test/kfw/integration-test.sh Kobo.tgz
