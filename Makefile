@@ -33,7 +33,7 @@ override PROXY_CPP   := $(IFACE_GEN_DIR)/ndb_proxy.cpp
 
 override SKIPCONFIGURE += clean-cli clean-interface gitignore-cli dbuscfg doc internal-doc interface
 
-override GITIGNORE += src/interface/qt6/ qdoc/html/
+override GITIGNORE += src/interface/qt6/ qdoc/html/ /.env /tools/__pycache__/ /.test-runs/ /shots/ /backups/
 
 .PHONY: debug cli clean-cli clean-interface gitignore-cli doc internal-doc dbuscfg interface strip
 
