@@ -35,3 +35,8 @@ compile_commands.json
 /src/ndb/NDBCfmDlg.moc.o
 /src/ndb/NDBWidgets.moc.o
 /src/interface/ndb_adapter.moc.o
+/.env
+/tools/__pycache__/
+/.test-runs/
+/shots/
+/backups/
