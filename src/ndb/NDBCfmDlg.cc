@@ -106,8 +106,7 @@ N3ConfirmationTextEditField* NDBCfmDlg::createTextEditField() {
     if (!dlg) { return nullptr; }
     N3ConfirmationTextEditField *t = reinterpret_cast<N3ConfirmationTextEditField*>(calloc(1, 256));
     if (!t) { return nullptr; }
-    symbols.N3ConfirmationTextEditField__N3ConfirmationTextEditFieldKS(t, dlg, 1);
-    return t;
+    return symbols.N3ConfirmationTextEditField__N3ConfirmationTextEditFieldKS(t, dlg, 1);
 }
 
 enum Result NDBCfmDlg::createDialog(enum dialogType dlgType) {

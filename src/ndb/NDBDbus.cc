@@ -165,7 +165,7 @@ void NDBDbus::ndbConnectSignal(T *srcObj, const char *srcSignal, const char *des
     const char *dest_end = strchr(dest_start, '(');
     nh_log("connecting %s to %s", srcSignal, dest);
     if (QObject::connect(srcObj, srcSignal, this, dest)) {
-        connectedSignals.insert(QString::fromLatin1(dest_start, dest_end - dest_start));
+        connectedSignals.insert(dest_end ? QString::fromLatin1(dest_start, dest_end - dest_start) : QString::fromLatin1(dest_start));
     } else {
         nh_log("failed to connect %s to %s", srcSignal, dest);
     }
@@ -280,8 +280,10 @@ QString NDBDbus::ndbCurrentView() {
     name = cv->objectName();
     if (name == "N3Dialog") {
         NDB_DBUS_SYM_ASSERT(name, nSym.N3Dialog__content);
-        if (QWidget *c = nSym.N3Dialog__content(cv)) {
-            name = c->objectName();
+        if (auto *dlg = static_cast<N3Dialog*>(cv->qt_metacast("N3Dialog"))) {
+            if (QWidget *c = nSym.N3Dialog__content(dlg)) {
+                name = c->objectName();
+            }
         }
     } else if (name == "ReadingView") {
         rvConnectSignals(cv);
@@ -401,9 +403,8 @@ QString NDBDbus::ndbNickelWidgets() {
     }
     str.append("\nStacked Widgets: \n");
     for (int i = 0; i < visWidgets.size(); ++i) {
-        if (!QString(visWidgets[i]->metaObject()->className()).compare("QStackedWidget")) {
+        if (auto *sw = qobject_cast<QStackedWidget *>(visWidgets[i])) {
             str.append("\nWidgets in Stack: \n");
-            QStackedWidget *sw = static_cast<QStackedWidget *>(visWidgets[i]);
             for (int j = 0; j < sw->count(); ++j) {
                 if (QWidget *w = sw->widget(j)) {
                     str.append(QString("%1\n").arg(w->metaObject()->className()));
@@ -821,8 +822,14 @@ void NDBDbus::n3fssSync(QStringList* paths) {
 void NDBDbus::ndbNickelMisc(const char *action) {
     nm_action_result_t *res = nm_action_nickel_misc(action);
     if (!res) {
-        nh_log("nm_action_nickel_misc failed with error: %s", nm_err_peek());
-        sendErrorReply(QDBusError::InternalError, QString("nm_action_nickel_misc failed with error: %1").arg(nm_err()));
+        const char *err = nm_err();
+        if (!err) {
+            err = "unknown error";
+        }
+        nh_log("nm_action_nickel_misc failed with error: %s", err);
+        if (calledFromDBus()) {
+            sendErrorReply(QDBusError::InternalError, QString("nm_action_nickel_misc failed with error: %1").arg(err));
+        }
         return;
     }
     nm_action_result_free(res);
@@ -869,8 +876,14 @@ void NDBDbus::wfmSetAirplaneMode(QString const& action) {
 void NDBDbus::ndbWireless(const char *act) {
     nm_action_result_t *res = nm_action_nickel_wifi(act);
     if (!res) {
-        nh_log("ndbWireless failed with error: %s", nm_err_peek());
-        sendErrorReply(QDBusError::InternalError, QString("ndbWireless failed with error: %1").arg(nm_err()));
+        const char *err = nm_err();
+        if (!err) {
+            err = "unknown error";
+        }
+        nh_log("ndbWireless failed with error: %s", err);
+        if (calledFromDBus()) {
+            sendErrorReply(QDBusError::InternalError, QString("ndbWireless failed with error: %1").arg(err));
+        }
         return;
     }
     nm_action_result_free(res);
@@ -942,8 +955,14 @@ void NDBDbus::bwmOpenBrowser(bool modal, QString const& url, QString const& css)
     }
     nm_action_result_t *res = nm_action_nickel_browser((qb_arg.isEmpty() ? NULL : qb_arg.constData()));
     if (!res) {
-        nh_log("bwmOpenBrowser failed with error: %s", nm_err_peek());
-        sendErrorReply(QDBusError::InternalError, QString("bwmOpenBrowser failed with error: %1").arg(nm_err()));
+        const char *err = nm_err();
+        if (!err) {
+            err = "unknown error";
+        }
+        nh_log("bwmOpenBrowser failed with error: %s", err);
+        if (calledFromDBus()) {
+            sendErrorReply(QDBusError::InternalError, QString("bwmOpenBrowser failed with error: %1").arg(err));
+        }
         return;
     }
     nm_action_result_free(res);
@@ -1014,8 +1033,14 @@ void NDBDbus::ndbSettings(QString const& action, const char* setting) {
     QByteArray qarg = QString("%1:%2").arg(action).arg(setting).toUtf8();
     nm_action_result_t *res = nm_action_nickel_setting(qarg.constData());
     if (!res) {
-        nh_log("ndbSettings failed with error: %s", nm_err_peek());
-        sendErrorReply(QDBusError::InternalError, QString("ndbSettings failed with error: %1").arg(nm_err()));
+        const char *err = nm_err();
+        if (!err) {
+            err = "unknown error";
+        }
+        nh_log("ndbSettings failed with error: %s", err);
+        if (calledFromDBus()) {
+            sendErrorReply(QDBusError::InternalError, QString("ndbSettings failed with error: %1").arg(err));
+        }
         return;
     }
     nm_action_result_free(res);
@@ -1050,8 +1075,14 @@ void NDBDbus::pwrSleep() {
 void NDBDbus::pwrAction(const char *action) {
     nm_action_result_t *res = nm_action_power(action);
     if (!res) {
-        nh_log("pwrAction failed with error: %s", nm_err_peek());
-        sendErrorReply(QDBusError::InternalError, QString("pwrAction failed with error: %1").arg(nm_err()));
+        const char *err = nm_err();
+        if (!err) {
+            err = "unknown error";
+        }
+        nh_log("pwrAction failed with error: %s", err);
+        if (calledFromDBus()) {
+            sendErrorReply(QDBusError::InternalError, QString("pwrAction failed with error: %1").arg(err));
+        }
         return;
     }
     nm_action_result_free(res);

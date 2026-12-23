@@ -26,7 +26,7 @@ MethodParamList::~MethodParamList() {
 
 NDBCli::NDBCli(QObject* parent, com::github::shermp::nickeldbus *ndb) : QObject(parent) {
     this->ndb = ndb;
-    signalComplete = methodComplete = false;
+    signalComplete = methodComplete = printApi = false;
     methodName = QString();
     methodArgs = QStringList();
     signalNames = QStringList();
@@ -94,7 +94,7 @@ int NDBCli::printMethodReply(void *reply) {
 // We seem to need to make this a separate function from above, as the compiler
 // throws a fit when typename parameter is void.
 int NDBCli::printMethodReply(void *reply) {
-    int rv = -0;
+    int rv = 0;
     QDBusPendingReply<> *r = reinterpret_cast<QDBusPendingReply<>*>(reply);
     r->waitForFinished();
     if (r->isError()) {
@@ -119,7 +119,7 @@ int NDBCli::callMethodInvoke() {
     for (int i = 0; i < m.parameterCount(); ++i) {
         params.mp[i].type = m.parameterType(i);
         params.mp[i].param = QMetaType(params.mp[i].type).create();
-        if (!convertParam(i, params.mp[i].type, params.mp[i].param)) {
+        if (!params.mp[i].param || !convertParam(i, params.mp[i].type, params.mp[i].param)) {
             errString = QString("unable to convert parameter %1").arg(QString(m.parameterNames().at(i)));
             return -1;
         }
@@ -160,7 +160,10 @@ int NDBCli::callMethodInvoke() {
     else if (id == strPR)  {printRV = printMethodReply<QString>(ret);}
     else if (id == boolPR) {printRV = printMethodReply<bool>(ret);}
     else if (id == intPR)  {printRV = printMethodReply<int>(ret);}
-    else {printRV = -1;}
+    else {
+        errString = QString("unsupported return type %1").arg(QString::fromLatin1(m.typeName()));
+        printRV = -1;
+    }
     QMetaType(id).destroy(ret);
     return printRV;
 }

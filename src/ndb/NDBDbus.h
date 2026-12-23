@@ -157,7 +157,7 @@ class NDBDbus : public QObject, protected QDBusContext {
             N3FSSyncManager* (*N3FSSyncManager__sharedInstance)();
             void (*N3FSSyncManager__sync)(N3FSSyncManager* _this, QStringList* paths);
             WirelessWatchdog* (*WirelessWatchdog__sharedInstance)();
-        } nSym;
+        } nSym = {};
         QTimer *viewTimer = nullptr;
         bool ndbInUSBMS();
         bool ndbActionStrValid(QString const& actStr);

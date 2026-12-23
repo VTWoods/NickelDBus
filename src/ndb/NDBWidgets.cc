@@ -48,6 +48,7 @@ int NDBProgressBar::minimum() {
  */
 void NDBProgressBar::setMinimum(int min) {
     prog->setMinimum(min);
+    setLabel();
 }
 
 /*!
@@ -64,6 +65,7 @@ int NDBProgressBar::maximum() {
  */
 void NDBProgressBar::setMaximum(int max) {
     prog->setMaximum(max);
+    setLabel();
 }
 
 /*!

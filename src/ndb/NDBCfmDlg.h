@@ -57,7 +57,7 @@ class NDBCfmDlg : public QObject {
                 ConfirmationDialog* dlg, 
                 KeyboardScript ks);
             TouchLineEdit *(*N3ConfirmationTextEditField__textEdit)(N3ConfirmationTextEditField* _this);
-        } symbols;
+        } symbols = {};
         enum dialogType currActiveType;
         QString dlgStyleSheet;
         QPointer<NDBProgressBar> prog;
